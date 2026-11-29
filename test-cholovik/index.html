@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script>try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Який тип у вашого чоловіка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: стримано, тепло, по-психологічному спокійно
+   IDEA: картка-тест у руках – одне питання на екран, як розмова
+   PICTURE: ключ і шість літер-«каналів» навколо нього
+   COLOUR and TYPE: бежевий #EEE0C8 і глибокий синій #142658; Montserrat
+   LAYOUT: одна колонка, великі кнопки-відповіді, шкала прогресу зверху */
+:root{color-scheme:light dark;--bg:light-dark(#EEE0C8,#0d1a40);--card:light-dark(#f7efe1,#142658);--ink:light-dark(#142658,#EEE0C8);--soft:light-dark(#4a5578,#c9bda7);--line:light-dark(#d9c7a8,#2a3d77);--blue:#142658;--beige:#EEE0C8;--btn:light-dark(#142658,#EEE0C8);--btnink:light-dark(#EEE0C8,#142658)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,48px) 18px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.top b{font-weight:700;font-size:14px;white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:8px;transition:width .35s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,36px);box-shadow:0 10px 30px rgba(20,38,88,.10)}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;font-weight:800;margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(22px,4.4vw,28px);line-height:1.2;font-weight:700;margin:0 0 20px;text-wrap:balance}
+p{margin:0 0 14px}.muted{color:var(--soft)}
+.hero{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:56px;cursor:pointer;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.link:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.opt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt .l{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;border:1.5px solid currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:16px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--btn);color:var(--btnink);cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;justify-content:space-between}
+.link{background:none;border:0;font:inherit;color:var(--soft);cursor:pointer;padding:10px 0;min-height:44px}
+.res-top{background:var(--blue);color:var(--beige);border-radius:22px;padding:clamp(22px,4vw,36px);margin-bottom:16px}
+.res-top .k{font-size:14px;opacity:.85;margin-bottom:6px}
+.res-top h1{color:#fff;margin-bottom:12px}
+.res-top .tag{display:inline-block;border:1.5px solid var(--beige);padding:6px 12px;border-radius:8px;font-weight:700;margin-bottom:14px}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
+.facts span{opacity:.75}
+.dist{display:grid;gap:8px;margin:6px 0 4px}
+.dist div{display:grid;grid-template-columns:10em minmax(0,1fr) 1.5em;align-items:center;gap:10px;font-size:14px}
+.dist em{font-style:normal;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.dist em i{display:block;height:100%;background:var(--ink)}
+.dist b{text-align:right}
+.final{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.all summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.all p{font-size:15px}
+.fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}.bar i{transition:none}}
+@media (max-width:420px){.facts li{grid-template-columns:minmax(0,1fr);gap:0}.dist div{grid-template-columns:9.5em minmax(0,1fr) 1.2em}}
+</style>
+<style>.tip{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(238,224,200,.12);border:1px solid rgba(238,224,200,.35)}.tip b{display:block;font-size:13px;opacity:.8;font-weight:600;margin-bottom:4px}.tip q{font-weight:700;font-size:17px;quotes:'«' '»'}</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+{
+const C={"h1": "Який тип у вашого чоловіка?", "intro": ["Чому ви кажете одне, а він чує зовсім інше? Бо кожен із нас сприймає світ через свій «канал».", "Згадайте, як ваш чоловік поводиться зазвичай, і дайте відповідь на 7 питань. Обирайте те, що про нього найчастіше, а не те, яким ви хотіли б його бачити."], "Q": [["Коли ви просите його про щось, він найчастіше:", ["Питає: «Навіщо? Як саме це зробити?»", "Погоджується, але робить так, як вважає правильним.", "Погоджується, щоб вам було приємно, навіть коли не хоче.", "Мовчки робить, якщо ви сказали чітко, що і до коли.", "«Ой, потім…» – і переводить у жарт.", "«Давай швидко. Що з цього буде?»"]], ["Коли він дуже втомився або в стресі:", ["Прискіпується до дрібниць, усе контролює, критикує безлад.", "Повчає, нав'язує свою думку, стає підозріливим.", "Ображається, робить дрібні помилки, перепрошує.", "Замикається, «зависає» в телефоні чи серіалі.", "Вибухає або звинувачує: «Це ти винна!»", "Тисне, ризикує, порушує домовленості."]], ["Що його найбільше тішить?", ["Коли визнають його розум і роботу.", "Коли поважають його переконання.", "Затишок, тепло, коли близькі поруч.", "Тиша і час наодинці.", "Веселощі, гра, щось нове.", "Азарт, дія, швидкий результат."]], ["Як він найчастіше говорить?", ["Фактами: «я думаю», «логічно, що…»", "Оцінками: «я вважаю», «так правильно».", "М'яко, про почуття: «мені приємно», «я хвилююся».", "Мало слів і після паузи.", "Емоційно, з жартами: «вау», «фу», «клас!»", "Коротко, напористо, з викликом."]], ["Як він найохочіше проводить вільний вечір?", ["Читає, планує, розбирається в чомусь.", "Новини, дискусії, справа, у яку вірить.", "З родиною чи друзями.", "Сам, без людей і розмов.", "Ігри, музика, розваги.", "Спорт, рух, кудись поїхати."]], ["Що його найшвидше дратує?", ["Безлад і нелогічність.", "Несправедливість і нестримані обіцянки.", "Холодність, коли його не помічають.", "Коли тиснуть і квапляться.", "Нудьга і моралі.", "Повільність і довгі розмови."]], ["Яка фраза найшвидше до нього «доходить»?", ["«Ось факти: …»", "«Як ти вважаєш?»", "«Мені з тобою добре».", "«Зроби, будь ласка, ось це. До вечора».", "«Слухай, є ідея! Хочеш?»", "«Спорим, ти зробиш це за 10 хвилин?»"]]], "T": [{"n": "Логік", "h": "факти й думки", "z": "визнання його розуму і роботи, ясний план", "v": "хаос і емоції без пояснень", "s": "прискіпується до дрібниць і все контролює", "f": "Мені потрібна твоя думка: як краще це зробити?"}, {"n": "Принциповий", "h": "думки й цінності", "z": "повага до його переконань", "v": "знецінення його позиції і порушені обіцянки", "s": "повчає і нав'язує свою думку", "f": "Як ти вважаєш, що тут буде правильно?"}, {"n": "Душевний", "h": "почуття", "z": "тепло, турбота, увага до нього як до людини", "v": "холодний тон і «сухі» вказівки", "s": "ображається, помиляється і перепрошує", "f": "Мені добре, коли ти поруч."}, {"n": "Мрійник", "h": "чіткі прохання, і йому потрібна тиша", "z": "час і простір для себе", "v": "тиск і поспіх", "s": "замикається і відкладає справи", "f": "Зроби, будь ласка, ось це. До вечора."}, {"n": "Бунтар", "h": "легкість і гру", "z": "гумор, нове, ваш живий настрій", "v": "моралі й «треба»", "s": "вибухає або звинувачує інших", "f": "Слухай, є ідея! Хочеш?"}, {"n": "Діяч", "h": "дію й виклик", "z": "швидкий результат і азарт", "v": "повільність і довгі розмови", "s": "тисне, ризикує і порушує домовленості", "f": "Коротко: треба ось це. Встигнеш до сьомої?"}], "final": "Тепер ви знаєте, через який канал ваш чоловік чує світ. Порівняйте з вашим типом: якщо канали різні, саме тут і губляться слова. У наступних уроках ми розберемо, як говорити з ним його мовою.", "key": "pcm-test-husband", "pron": "він"};
+const Q=C.Q,T=C.T,L=["А","Б","В","Г","Д","Е"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+let step=-1,ans=[];
+try{const s=JSON.parse(localStorage.getItem(C.key)||'null');if(s&&Array.isArray(s.ans)){ans=s.ans;step=s.step}}catch(e){}
+const save=()=>{try{localStorage.setItem(C.key,JSON.stringify({ans,step}))}catch(e){}};
+const keySvg=`<svg class="hero" viewBox="0 0 340 200" role="img" aria-label="Ключ і шість каналів">
+ <g font-family="Montserrat,sans-serif" font-weight="800" font-size="18" text-anchor="middle">
+ ${L.map((l,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=170+Math.cos(a)*78,y=100+Math.sin(a)*78;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19" fill="${i%2?'#142658':'#f7efe1'}" stroke="#142658" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" fill="${i%2?'#EEE0C8':'#142658'}">${l}</text>`}).join('')}
+ </g>
+ <g transform="translate(170 100) rotate(-35)">
+  <circle r="22" fill="#142658"/><circle r="9" fill="#EEE0C8"/>
+  <rect x="18" y="-5" width="48" height="10" rx="3" fill="#142658"/>
+  <rect x="50" y="4" width="7" height="11" rx="2" fill="#142658"/><rect x="38" y="4" width="7" height="8" rx="2" fill="#142658"/>
+ </g></svg>`;
+function intro(){
+ app.innerHTML=`<div class="card fade">${keySvg}<h1>${esc(C.h1)}</h1>${C.intro.map(p=>`<p>${esc(p)}</p>`).join('')}
+ <div class="row"><button class="btn" id="go">Почати тест</button><span class="muted" style="align-self:center;font-size:14px">≈ 2 хвилини</span></div></div>`;
+ document.getElementById('go').onclick=()=>{step=0;ans=[];save();render()};
+}
+function question(){
+ const [q,o]=Q[step];
+ app.innerHTML=`<div class="top"><b>${step+1} з ${Q.length}</b><div class="bar"><i style="width:${step/Q.length*100}%"></i></div></div>
+ <div class="card fade"><h2>${esc(q)}</h2><div class="opts">${o.map((t,i)=>`<button class="opt${ans[step]===i?' on':''}" data-i="${i}"><span class="l">${L[i]}</span><span>${esc(t)}</span></button>`).join('')}</div>
+ <div class="row"><button class="link" id="back">← Назад</button></div></div>`;
+ requestAnimationFrame(()=>{const b=app.querySelector('.bar i');if(b)b.style.width=((step+1)/Q.length*100)+'%'});
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  ans[step]=+b.dataset.i;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+  setTimeout(()=>{step++;save();render()},220);
+ });
+ document.getElementById('back').onclick=()=>{step--;save();render()};
+}
+function result(){
+ const c=[0,0,0,0,0,0];ans.forEach(a=>c[a]++);
+ const mx=Math.max(...c),top=c.map((v,i)=>v===mx?i:-1).filter(i=>i>=0),two=top.length>1;
+ const order=c.map((v,i)=>i).sort((a,b)=>c[b]-c[a]);
+ const P=C.pron==='він'?'Він чує':'Вона чує';
+ const block=t=>`<ul class="facts"><li><span>${P}</span>${esc(t.h)}</li><li><span>Заряджає</span>${esc(t.z)}</li><li><span>Вимикає</span>${esc(t.v)}</li><li><span>Ознака стресу</span>${esc(t.s)}</li></ul>
+  <div class="tip"><b>Спробуйте сказати так</b><q>${esc(t.f)}</q></div>`;
+ app.innerHTML=`<div class="top"><b>Готово</b><div class="bar"><i style="width:100%"></i></div></div>
+ <div class="fade"><div class="res-top">
+  <div class="k">${two?'Два сильні канали':'Провідний тип'}</div>
+  <h1>${top.map(i=>esc(T[i].n)).join(' + ')}</h1>
+  ${top.map(i=>`<div class="tag">${L[i]} – ${esc(T[i].n)}</div>${block(T[i])}`).join('<div style="height:18px"></div>')}
+ </div>
+ <div class="card">
+  <h2>Усі відповіді</h2>
+  <div class="dist">${order.map(i=>`<div><span>${L[i]} – ${esc(T[i].n)}</span><em><i style="width:${c[i]/Q.length*100}%"></i></em><b>${c[i]}</b></div>`).join('')}</div>
+  ${two?'<p class="muted" style="font-size:14px;margin-top:10px">Дві літери набрали порівну – прочитайте обидва описи: сильні обидва канали.</p>':''}
+  <div class="final"><p>${esc(C.final)}</p>
+   <div class="row"><button class="btn ghost" id="again">Пройти ще раз</button></div></div>
+  <details class="all"><summary>Усі шість типів</summary>${T.map((t,i)=>`<p><b>${L[i]} – ${esc(t.n)}.</b> ${P.split(' ')[0]} чує ${esc(t.h)}. Заряджає ${esc(t.z)}. Вимикає ${esc(t.v)}.</p>`).join('')}</details>
+ </div></div>`;
+ document.getElementById('again').onclick=()=>{step=-1;ans=[];save();render()};
+ window.scrollTo({top:0});
+}
+function render(){if(step<0)intro();else if(step>=Q.length)result();else question()}
+render();
+
+}
+</script>
+</body>
+</html>
