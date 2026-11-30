@@ -131,7 +131,7 @@ const CASES=[
  {w:"Я сама",s:"Ви завжди були в русі, а тепер раптом хочеться тиші.",t:3,step:"Схоже, база – Діяч, а фаза – Мрійник. Оберіть фазу: саме вона показує, чого бракує зараз",need:"самотність і простір",say:"Мені потрібно 20 хвилин наодинці, потім я повернуся."},
  {w:"Я сама",s:"Ви мовчите і «зникаєте», але насправді чекаєте, щоб хтось підійшов.",t:2,step:"Схоже, база – Мрійник, а фаза – Душевний. Оберіть фазу: саме вона показує, чого бракує зараз",need:"тепло і прийняття",say:"Мені важко говорити, але мені важливо знати, що ти поруч."}
 ];
-const TABS=[["diary","Щоденник фази"],["signals","Ранні сигнали"],["observe","10 спостережень"],["child","Щоденник дитини"],["man","Карта чоловіка"],["parents","Батьки"],["family","Карта родини"],["rules","Чек-лист"],["plan","План на 7 днів"],["cases","Ситуації"]];
+const TABS=[["diary","Щоденник фази"],["signals","Ранні сигнали"],["observe","10 спостережень"],["child","Щоденник дитини"],["man","Карта чоловіка"],["parents","Батьки"],["family","Карта родини"],["rules","Чек-лист"],["plan","План на 7 днів"],["cases","Ситуації"],["floor","Мій поверх"],["masks","Маски і критик"]];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={diary:Array.from({length:7},()=>({n:null,t:""})),signals:[],obs:{name:"",items:[]},family:[],rules:[],plan:{t:null,done:[]},cases:{},child:{},childLog:[]};
 try{const x=JSON.parse(localStorage.getItem('pcm-zoshyt')||'null');if(x)S=Object.assign(S,x)}catch(e){}
@@ -225,6 +225,8 @@ plan(){
  ${t===null?'':`<div style="margin-top:16px">${PLAN[t].map((s,i)=>`<label class="check"><input type="checkbox" data-a="pd" data-i="${i}" ${S.plan.done[i]?'checked':''}><span><b>День ${i+1}.</b> ${esc(s)}</span></label>`).join('')}</div>
  <div class="res">Виконано ${S.plan.done.filter(Boolean).length} з 7. Після кожного дня запишіть у щоденник, як ви почувалися.</div><h3 style="margin-top:20px">Швидкі вправи на 5–10 хвилин</h3><p class="muted">Коли сил мало, а потребу треба закрити зараз:</p><ul style="margin:0;padding-left:20px">${EX[t].map(x=>`<li style="margin-bottom:6px">${esc(x)}</li>`).join('')}</ul>`}</div>`;
 },
+floor(){const dn=(S.floorDone||[]);const n=dn.filter(Boolean).length;return form('floor','Мій поверх: 3 тижні','Оберіть один поверх, який хочете розвинути: за тестом – тип з найменшим балом, або за людьми – тип того, з ким вам найважче. Його вправа – щодня, три тижні.',[["which","Який поверх я розвиваю і чому?","Душевний – мені найважче з донькою, вона Душевна"],["ex","Моя вправа на кожен день","Щодня один теплий жест і питання «як ти?»"],["me","Що змінилося у мене через три тижні?","Мені легше просити про допомогу"],["rel","Що змінилося в стосунках?","Донька частіше сама розповідає, як минув день"]],'Суперсила кожного поверху і його вправа: Логік – план, щоранку 3 головні справи. Принциповий – вірність собі, фраза «А я вважаю інакше». Душевний – тепло, щодня теплий жест і «як ти?». Бунтар – легкість, 10 хвилин для радості. Діяч – сміливість, раз на тиждень сміливий крок. Мрійник – глибина, 15 хвилин тиші без телефону.')+`<div class="card"><h2>21 день</h2><p>Відмічайте день, коли зробили свою вправу. Зроблено: <b>${n} з 21</b>.</p><div class="chips">${Array.from({length:21},(_,i)=>`<label class="check" style="min-width:64px"><input type="checkbox" data-a="fdn" data-i="${i}" ${dn[i]?'checked':''}> ${i+1}</label>`).join('')}</div><p class="hint">Записи зберігаються автоматично.</p></div>`},
+masks(){return form('masks','Маски і внутрішній критик','Маска – не брехня, а захист. Але коли вона гострішає, ранить вас або інших. Визначте свій драйвер і маску, а критика зупиняйте трьома кроками: «О, це знову мій критик» – кілька повільних видихів – назвіть почуття («мені соромно»).',[["driver","Мій головний драйвер","«Будь сильною»"],["mask","Моя маска: що я показую іншим?","«Мені нічого не треба, я сама»"],["critic","Що найчастіше каже мій внутрішній критик?","«Ніхто тобі не допоможе»"],["role","Щовечора: де сьогодні я грала роль?","На нараді погодилась, хоча була не згодна"],["said","Що казав критик?","«Не будь егоїсткою»"],["truth","Яку правду я скажу завтра?","«Мені потрібна допомога з цим звітом»"],["perm","Мій дозвіл (напишіть на картці, щоб бачити щодня)","«Я можу просити про допомогу»"]],'Дозвіл для кожного драйвера: «Будь досконалою» – «Я достатньо хороша така, яка є». «Догоджай» – «Я можу подбати про себе». «Старайся» – «Я можу просто зробити і довести до кінця». «Будь сильною» – «Я можу просити про допомогу».')},
 cases(){
  const W=['Усі','Чоловік','Діти','Мама','Колеги','Я сама'],fw=S.cf||'Усі';
  const done=Object.keys(S.cases).length,ok=Object.entries(S.cases).filter(([k,v])=>CASES[k].t===v).length;
@@ -235,7 +237,7 @@ cases(){
  ${a===undefined?'':`<div class="reveal">${a===c.t?'<b>Так!</b> ':`<b>Це ${esc(T[c.t].n)}.</b> `}${esc(c.step)}. Потреба: ${esc(c.need)}.<br>Що сказати: <q>${esc(c.say)}</q></div>`}</div>`}).join('')}
  <div class="row"><button class="btn ghost sm" data-a="creset">Пройти ще раз</button></div></div>`;
 }};
-let cur=(location.hash||'').slice(1);if(!R[{diary:1,signals:1,observe:1,child:1,man:1,parents:1,family:1,rules:1,plan:1,cases:1}[cur]?cur:'x'])cur='diary';
+let cur=(location.hash||'').slice(1);if(!R[{diary:1,signals:1,observe:1,child:1,man:1,parents:1,family:1,rules:1,plan:1,cases:1,floor:1,masks:1}[cur]?cur:'x'])cur='diary';
 function render(){
  tabs.innerHTML=TABS.map(([k,n])=>`<button class="${k===cur?'on':''}" data-tab="${k}">${esc(n)}</button>`).join('');
  view.innerHTML=R[cur]();
@@ -263,7 +265,7 @@ view.addEventListener('click',e=>{
  else return;
  save();const y=window.scrollY;render();window.scrollTo(0,y);
 });
-view.addEventListener('change',e=>{const el=e.target;if(el.dataset.a==='rule'){S.rules[+el.dataset.i]=el.checked;save();render()}else if(el.dataset.a==='pd'){S.plan.done[+el.dataset.i]=el.checked;save();render()}});
+view.addEventListener('change',e=>{const el=e.target;if(el.dataset.a==='rule'){S.rules[+el.dataset.i]=el.checked;save();render()}else if(el.dataset.a==='pd'){S.plan.done[+el.dataset.i]=el.checked;save();render()}else if(el.dataset.a==='fdn'){S.floorDone=S.floorDone||[];S.floorDone[+el.dataset.i]=el.checked;save();render()}});
 view.addEventListener('input',e=>{const el=e.target;if(el.dataset.a==='dt'){const d=S.diary[+el.dataset.d];d.f=d.f||{};d.f[el.dataset.k]=el.value;save()}else if(el.dataset.a==='ff'){S[el.dataset.f]=S[el.dataset.f]||{};S[el.dataset.f][el.dataset.k]=el.value;save()}else if(el.dataset.a==='cf'){S.child[el.dataset.k]=el.value;save()}else if(el.dataset.a==='oname'){S.obs.name=el.value;save()}});
 render();
 }
